@@ -20,7 +20,7 @@ object TimeUtils {
     private val FILE_TIME_FORMATTER: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyyMMdd_HHmm")
 
-    private val LEADING_TIME_REGEX = Regex("^\d{4}年\d{2}月\d{2}日 \d{2}:\d{2}")
+    private val LEADING_TIME_REGEX = Regex("^\\d{4}年\\d{2}月\\d{2}日 \\d{2}:\\d{2}")
 
     fun safeZoneId(zoneIdStr: String): ZoneId {
         return try {

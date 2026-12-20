@@ -151,14 +151,11 @@ class NoteStorage(private val context: Context) {
             val block = when {
                 TimeUtils.startsWithFormattedTime(trimmed) -> trimmed
                 trimmed.startsWith("[") -> "$formattedTime $trimmed"
-                else -> "$formattedTime
-$trimmed"
+                else -> "$formattedTime\n$trimmed"
             }
             blocks.add(block)
         }
-        return blocks.joinToString("
-
-")
+        return blocks.joinToString("\n\n")
     }
 
     fun buildBackupJson(): String {
