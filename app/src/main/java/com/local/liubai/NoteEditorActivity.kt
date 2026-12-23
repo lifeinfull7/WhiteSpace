@@ -3,7 +3,6 @@ package com.local.liubai
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
-import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
@@ -201,18 +200,20 @@ class NoteEditorActivity : AppCompatActivity() {
         sceneIconContainer.removeAllViews()
         val tags = storage.loadTags()
         val dp = resources.displayMetrics.density
-        val columns = 6
-        val itemHeight = (46 * dp).toInt()
-        val margin = (3 * dp).toInt()
-
-        val itemViews = mutableListOf<View>()
 
         for (tag in tags) {
             val chip = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 background = ContextCompat.getDrawable(this@NoteEditorActivity, R.drawable.bg_chip)
-                setPadding((2 * dp).toInt(), (2 * dp).toInt(), (2 * dp).toInt(), (2 * dp).toInt())
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.marginEnd = (8 * dp).toInt()
+                layoutParams = lp
+                minimumWidth = (52 * dp).toInt()
+                setPadding((10 * dp).toInt(), (6 * dp).toInt(), (10 * dp).toInt(), (6 * dp).toInt())
                 setOnClickListener {
                     insertAtCursor("[${tag.label}]\n")
                 }
@@ -221,8 +222,7 @@ class NoteEditorActivity : AppCompatActivity() {
             if (tag.emoji.isNotBlank()) {
                 val tvEmoji = TextView(this).apply {
                     text = tag.emoji
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                    includeFontPadding = false
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                     gravity = Gravity.CENTER
                 }
                 chip.addView(tvEmoji)
@@ -230,24 +230,13 @@ class NoteEditorActivity : AppCompatActivity() {
 
             val tvLabel = TextView(this).apply {
                 text = tag.label
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-                includeFontPadding = false
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setTextColor(ContextCompat.getColor(this@NoteEditorActivity, R.color.ink_secondary))
                 gravity = Gravity.CENTER
-                val labelLp = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-                if (tag.emoji.isNotBlank()) {
-                    labelLp.topMargin = (2 * dp).toInt()
-                }
-                layoutParams = labelLp
             }
             chip.addView(tvLabel)
 
-            itemViews.add(chip)
+            sceneIconContainer.addView(chip)
         }
 
         val addBtn = TextView(this).apply {
@@ -257,40 +246,11 @@ class NoteEditorActivity : AppCompatActivity() {
             setTextColor(ContextCompat.getColor(this@NoteEditorActivity, R.color.ink_secondary))
             gravity = Gravity.CENTER
             background = ContextCompat.getDrawable(this@NoteEditorActivity, R.drawable.bg_chip)
+            val lp = LinearLayout.LayoutParams((44 * dp).toInt(), (48 * dp).toInt())
+            layoutParams = lp
             setOnClickListener { showAddTagDialog() }
         }
-        itemViews.add(addBtn)
-
-        val rows = itemViews.chunked(columns)
-        for (rowItems in rows) {
-            val rowLayout = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-                weightSum = columns.toFloat()
-            }
-
-            for (view in rowItems) {
-                val cellLp = LinearLayout.LayoutParams(0, itemHeight, 1f).apply {
-                    setMargins(margin, margin, margin, margin)
-                }
-                view.layoutParams = cellLp
-                rowLayout.addView(view)
-            }
-
-            for (i in rowItems.size until columns) {
-                val spacer = View(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(0, itemHeight, 1f).apply {
-                        setMargins(margin, margin, margin, margin)
-                    }
-                }
-                rowLayout.addView(spacer)
-            }
-
-            sceneIconContainer.addView(rowLayout)
-        }
+        sceneIconContainer.addView(addBtn)
     }
 
     private fun showAddTagDialog() {

@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val buildNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.local.liubai"
     compileSdk = 34
@@ -11,14 +13,23 @@ android {
         applicationId = "com.local.liubai"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = buildNum + 1
+        versionName = "1.0.$buildNum"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("liubai.jks")
+            storePassword = "liubai_fixed_key"
+            keyAlias = "liubai"
+            keyPassword = "liubai_fixed_key"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
